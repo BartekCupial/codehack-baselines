@@ -1,0 +1,3 @@
+# @package _global_
+model:
+  reward_model_id: "Qwen/Qwen3.5-4B"

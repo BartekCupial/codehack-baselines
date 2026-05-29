@@ -1,0 +1,7 @@
+# @package _global_
+vllm:
+  pretrain: "Qwen/Qwen3-14B"
+  model_name: qwen3_14b
+
+model:
+  agent_model_id: "Qwen/Qwen3-14B"

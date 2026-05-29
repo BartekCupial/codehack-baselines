@@ -1,0 +1,74 @@
+# @package _global_
+defaults:
+  - /envs: codehack
+  - /policies: qwen3_32b
+  - /strategies: codehack
+
+common:
+  experiment: eval_zero_shot_codehack_vllm
+
+vllm:
+  tensor_parallel_size: 1           # Tensor parallel size
+  engine_manager_type: "least_busy" # "random" or "least_busy"
+  revision: "main"
+  seed: 42
+  enable_prefix_caching: false
+  max_model_len: 8192
+  gather_whole_model: True
+  sync_backend: "nccl"              # DeepSpeed -> vLLM weight sync backend
+  model_update_group: None
+  chat: True
+  chat_template: null
+  chat_template_kwargs:
+    enable_thinking: True
+
+inference:
+  use_vllm: True                   # Whether to use vLLM for inference   
+  client:                          # Only used if use_vllm is False
+    client_name: openai
+    model_id: gpt-5-2025-08-07
+    # model_id: gpt-5-mini-2025-08-07
+    # model_id: gpt-5-nano-2025-08-07
+    base_url: http://localhost:8000/v1
+    timeout: 60
+    max_retries: 3
+    delay: 2
+    alternate_roles: false
+
+agent:
+  actor:
+    sampling_params:
+      max_tokens: 4096
+      temperature: 1.0
+      top_p: 1.0
+      logprobs: 1
+      include_stop_str_in_output: True
+
+  type: codehack                       # Type of agent to use (e.g., 'naive', 'codehack', 'dummy', 'random' etc.)
+  max_history: 5                    # Maximum number of previous turns to keep in the dialogue history
+  max_image_history: 0              # Maximum number of images to keep in the history
+
+lora:
+  enabled: True
+  rslora: True
+  policy:
+    r: 128                   # LoRA attention dimension for policy
+    alpha: 64              # LoRA alpha for policy
+    dropout: 0.0           # LoRA dropout for policy
+    task_type: "CAUSAL_LM" # Task type for policy model
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "down_proj", "up_proj",]
+  
+  # Value-specific LoRA settings (inherits from above if not specified)
+  value:
+    r: 128                  # LoRA attention dimension for value
+    alpha: 64              # LoRA alpha for value
+    dropout: 0.0           # LoRA dropout for value
+    task_type: "SEQ_CLS"   # Task type for sequence classification
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "down_proj", "up_proj"]
+
+eval:
+  num_episodes:         
+    codehack: 10
+
+exp_manager:
+  num_eval_workers: 10 # change to 1 for debug

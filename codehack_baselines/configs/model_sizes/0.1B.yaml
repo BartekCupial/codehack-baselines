@@ -1,0 +1,12 @@
+# @package _global_
+model:
+  agent_model_id: "timinar/baby-llama-58m"
+  reward_model_id: "timinar/baby-llama-58m"
+
+vllm:
+  pretrain: "timinar/baby-llama-58m"
+  chat_template: "{% for message in messages %}{{'<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>' + '\n'}}{% endfor %}"
+  max_model_len: 256
+
+generation_config:
+  eom_token_id: null

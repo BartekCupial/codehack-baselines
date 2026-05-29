@@ -1,0 +1,10 @@
+# @package _global_
+model:
+  agent_model_id: "Qwen/Qwen2-0.5B-Instruct"
+  reward_model_id: "Qwen/Qwen2-0.5B-Instruct"
+
+vllm:
+  pretrain: "Qwen/Qwen2-0.5B-Instruct"
+
+generation_config:
+  eom_token_id: null

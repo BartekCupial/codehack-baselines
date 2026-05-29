@@ -1,0 +1,7 @@
+# @package _global_
+vllm:
+  pretrain: "meta-llama/Llama-3.3-70B-Instruct"
+  model_name: llama3p3_70b_instruct
+
+model:
+  agent_model_id: "meta-llama/Llama-3.3-70B-Instruct"

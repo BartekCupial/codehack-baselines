@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local config
+.venv/
+venv/
+env/
+.env
+.env.*
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+wheels/
+*.whl
+
+# Experiment output
+results/
+outputs/
+wandb/
+slurm_output/
+trajectories/
+offline_data/
+
+# Large/generated media and recordings
+*.ttyrec*
+*.xlogfile
+*.bz2
+*.zip
+
+# Local scratch
+.codex/
+tmp/
+temp/

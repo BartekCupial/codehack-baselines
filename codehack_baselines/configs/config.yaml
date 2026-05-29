@@ -1,0 +1,247 @@
+common:
+  exp_name: codehack-baselines        # The name of this experiment
+  seed: 1               # Seed of the experiment
+  run_name: null        # A unique name of this run
+  with_wandb: false
+  wandb_project: codehack_baselines
+  wandb_user: ideas-ncbr
+  wandb_group: null
+  wandb_tags: []
+  wandb_job_type: SF
+  experiment: llama_1b
+  wandb_unique_id: null
+
+generation_config:
+  response_length: 512             # The length of the response
+  stop_token: eos                  # The stop token: "eos", "period", or null
+  stop_token_id: null              # The truncation token id
+  eom_token_id: <|eom_id|>
+  min_response_length: 0           # Stop only after this many tokens
+  temperature: 1.0                 # The sampling temperature
+  non_eos_penalty: 0               # Reward for responses without stop_token_id
+  non_stop_penalty: false          # Penalize responses that do not contain stop_token_id
+  number_samples_per_prompt: 1     # Number of samples to generate per prompt
+
+  invalid_action_penalty: -0.0
+
+async_gen:
+  async_mode: true        # Whether to run generation in async mode which learns from the second latest policy like Cleanba
+
+lora:
+  enabled: False
+  debug: False
+  rslora: True
+  init_path: null
+  policy:
+    r: 64                  # LoRA attention dimension for policy
+    alpha: 32              # LoRA alpha for policy
+    dropout: 0.0           # LoRA dropout for policy
+    task_type: "CAUSAL_LM" # Task type for policy model
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "down_proj", "up_proj",]
+  
+  # Value-specific LoRA settings (inherits from above if not specified)
+  value:
+    r: 64                  # LoRA attention dimension for value
+    alpha: 32              # LoRA alpha for value
+    dropout: 0.0           # LoRA dropout for value
+    task_type: "SEQ_CLS"   # Task type for sequence classification
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "down_proj", "up_proj"]
+
+train:
+  # ---------------------------
+  # Batch Size Configuration
+  # ---------------------------
+  # Device-level batch sizes
+  per_device_train_batch_size: 2   # Each GPU processes 2 samples per forward/backward pass.
+  per_device_eval_batch_size: 1      # Batch size for evaluation on each device.
+  
+  # Global batch sizes (across all devices)
+  mini_batch_size: 128               # Total training batch size (2 * 4 GPUs * 16 grad accumulation steps).
+  micro_batch_size: null             # Computed as per_device_train_batch_size * number of GPUs.
+  
+  # Rollout batch sizes
+  local_rollout_batch_size: 16       # Each GPU collects 16 rollout episodes per iteration.
+  rollout_batch_size: null           # Total rollout episodes (local_rollout_batch_size * number of GPUs).
+  local_rollout_forward_batch_size: 2  # Process rollout episodes in chunks of 2 (must evenly divide local_rollout_batch_size).
+  
+  # Other batch settings
+  local_mini_batch_size: 32          # Minibatch size in the PPO training loop on each device.
+  local_dataloader_batch_size: null  # Batch size per GPU for the dataloader (if applicable).
+
+  # ---------------------------
+  # Training Duration Settings
+  # ---------------------------
+  num_train_epochs: 1               # Number of PPO epochs to train for each rollout collection
+  total_episodes: 100000            # Total number of episodes in the dataset
+  num_training_steps: 400000        # Total number of training steps
+  world_size: null                  # Number of processes (GPUs) to use
+  
+  # ---------------------------
+  # Evaluation & Checkpointing
+  # ---------------------------
+  eval_freq: null                   # How often to evaluate (in steps)
+  save_freq: -1                     # How often to save model (in steps, -1 to disable)
+  full_state_save_interval: 10      # Save resumable trainer state every N epochs into the current `step_*`
+  resume_from_checkpoint: null      # Path to `<run_dir>/lora/latest` for RL crash recovery
+
+  # ---------------------------
+  # Algorithm Settings
+  # ---------------------------
+  algorithm: "ppo"                  # Algorithm to use: ppo, rloo, etc.
+  beta: 0.05                        # KL coefficient in the RLHF objective
+  whiten_rewards: false             # Whether to normalize rewards
+  cliprange_upper: 0.2              # PPO clip range for policy loss
+  cliprange_lower: 0.2              # PPO clip range for policy loss
+  vf_coef: 0.1                      # Value function coefficient
+  cliprange_value: 0.2              # PPO clip range for value function
+  gamma: 1                          # Discount factor
+  lam: 0.95                         # Lambda parameter for GAE
+  kl_estimator: "kl1"               # KL estimator: kl1, kl2, kl3
+  normalize_returns: True           # Whether to normalize returns
+  world_model_in_loss: false        # True: world model in loss, False: observation+action in loss
+  
+  # Reward settings
+  apply_verifiable_reward: false    # Whether to apply verifiable reward
+  reward_model_multiplier: 1.0      # Scale factor for reward model output
+  answer_extraction_model: null
+  
+  # ---------------------------
+  # Optimizer Settings
+  # ---------------------------
+  # Policy optimizer
+  policy:
+    lr: 3e-7                        # Learning rate for policy optimizer
+    lr_scheduler_type: "linear"     # Scheduler type: linear, cosine, etc.
+    warm_up_steps: 0                # Warmup steps for scheduler
+    warmup_ratio: 0.0               # Ratio of warmup steps to total steps (overrides warm_up_steps if > 0)
+
+  # Value optimizer
+  value:
+    lr: 3e-7                        # Learning rate for value optimizer
+    lr_scheduler_type: "linear"     # Scheduler type: linear, cosine, etc.
+    warm_up_steps: 0                # Warmup steps for scheduler
+    warmup_ratio: 0.0               # Ratio of warmup steps to total steps (overrides warm_up_steps if > 0)
+  
+  # ---------------------------
+  # DeepSpeed & Memory Optimization
+  # ---------------------------
+  deepspeed_stage: 2                 # DeepSpeed ZeRO stage
+  offload_param: false               # Whether to offload parameters to CPU
+  offload_optimizer: false           # Whether to offload optimizer states to CPU
+  train_bf16: True                  # Whether to use BF16 precision
+  eval_bf16: True                   # Whether to use BF16 for evaluation
+  grad_clipping_norm: 1.0           # Maximum norm for gradient clipping
+  grad_accum_dtype: fp32            # Datatype for gradient accumulation
+
+ray:
+  actor_num_gpus_per_node: [1]    # Number of GPUs per node for actor
+  trainer_num_gpus_per_node: [1]  # Number of GPUs per node for trainer
+  enable_prefix_caching: false    # Whether to enable prefix caching
+  gather_whole_model: true        # Whether to gather the whole model to broadcast
+
+
+model:
+  agent_model_id: "meta-llama/Llama-3.2-3B-Instruct" # The base model path for weights initialization
+  reward_model_id: "meta-llama/Llama-3.2-3B-Instruct"
+  model_revision: null              # The specific model version to use
+  trust_remote_code: false          # Trust remote code when loading a model?
+  torch_dtype: null                 # Override the default `torch.dtype` if needed
+  attn_implementation: null         # Which attention impl to use ("flash_attention_2") or null
+  use_cache: null                   # Whether to use cache in the model (auto-set in __post_init__ if gradient_checkpointing)
+  gradient_checkpointing: false     # Whether to use gradient checkpointing
+  use_peft: false                   # Whether to use PEFT for training
+  load_in_8bit: false               # Use 8-bit precision for base model?
+  load_in_4bit: false               # Use 4-bit precision for base model?
+  bnb_4bit_quant_type: "nf4"        # 4-bit quant type (nf4 or fp4)
+  use_bnb_nested_quant: false       # Use nested quantization?
+
+
+inference:
+   use_vllm: true                   # Whether to use vLLM for inference   
+   client:                          # Only used if use_vllm is False
+     client_name: openai
+     model_id: gpt-4o-mini-2024-07-18
+     base_url: http://localhost:8080/v1
+     timeout: 60
+     max_retries: 3
+     delay: 2
+     alternate_roles: false
+
+vllm:
+  tensor_parallel_size: 1           # Tensor parallel size
+  pipeline_parallel_size: 1
+  engine_manager_type: "least_busy"     # "random" or "least_busy"
+  pretrain: "meta-llama/Llama-3.2-3B-Instruct"
+  tokenizer: null
+  revision: "main"
+  seed: 42
+  enable_prefix_caching: false
+  max_model_len: 8192 # maximum context window of the model; if unspecified vllm should infer it
+  gather_whole_model: True
+  sync_backend: "nccl"         # DeepSpeed -> vLLM weight sync backend
+  model_update_group: null
+  chat: True
+  chat_template: null
+  gpu_memory_utilization: 0.95       # Fraction of GPU memory to use (0.0 to 1.0)
+  enforce_eager: false              # Disable CUDA graphs to save memory (slower)
+  kv_cache_dtype: "auto"            # KV cache dtype: "auto", "fp8", "fp8_e5m2", "fp8_e4m3"
+  dtype: "auto"
+
+collection:
+  save_trajectories: False            # Whether to save trajectories
+  n_epochs: 300                        # Number of epochs to collect
+  n_rollouts: 64                      # Number of rollouts to collect per epoch
+  max_steps_per_rollout: 1000         # Maximum steps per rollout
+  output_dir: "trajectories"          # Directory to save trajectories
+  rejection_sampling: false            # Whether to reject unsuccessful trajectories
+  reward_threshold: 0.8               # Reward threshold for a trajectory to be considered successful
+
+# We get num_workers for each environment. Tasks are chosen randomly from the list of tasks.
+exp_manager:
+  num_rollout_workers: 8                      # Number of workers collecting rollouts
+  num_eval_workers: 8                      # Number of workers collecting rollouts
+  steps_per_rollout: 16               # Number of steps per rollout
+  n_rollouts: 128                     # Number of rollouts to collect
+  output_dir: "results"               # The output directory
+  flush_summaries_interval: 30        # How often do we flush tensorboard summaries (set to higher value for slow NFS-based server filesystems)
+  stats_avg: 100
+    
+eval:
+  output_dir: "results"  # Directory where evaluation results will be saved
+  interval: 5          # The interval at which to evaluate the model
+  num_episodes:        # Minimum number of episodes to run for each environment. You can optionally increase this to get more reliable results
+    codehack: 5
+  max_steps_per_episode: null   # Max steps per episode; null uses the environment default
+  save_trajectories: True       # Whether to save agent trajectories (text only)
+  save_images: False            # Whether to save images from the environment
+  rejection_sampling: False
+
+agent:
+  actor:
+    type: naive
+    sampling_params:
+      max_tokens: 10
+      temperature: 1.0
+      top_p: 1.0
+      logprobs: 1
+      include_stop_str_in_output: True
+
+  type: naive           # Type of agent to use (e.g., 'naive', 'codehack', 'dummy', 'random'.)
+  remember_cot: True     # Whether the agent should remember its reasoning across turns
+  max_history: 16        # Maximum number of previous turns to keep in the dialogue history
+  max_image_history: 0   # Maximum number of images to keep in the history
+  max_cot_history: 1     # Maximum number of chain-of-thought steps to keep in history (if using 'cot' type of agent)
+  max_icl_history: 1000  # Maximum number of ICL steps to keep in history (if using 'few_shot' type of agent)
+  cache_icl: False
+  
+envs:
+  train_env_names: codehack  
+  eval_env_names: codehack   
+  env_kwargs:
+    seed: 0                
+    record_videos: false      # Whether to record videos of the environment
+  instruction_prompt_kwargs: null
+
+tasks:
+  codehack_tasks:
+    - NetHackScore-v0

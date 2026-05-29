@@ -1,0 +1,10 @@
+# @package _global_
+vllm:
+  pretrain: "google/gemma-3-4b-it"
+  model_name: gemma3_4b
+
+model:
+  agent_model_id: "google/gemma-3-4b-it"
+
+train:
+  rollout_chunk: 8

@@ -1,0 +1,123 @@
+# @package _global_
+envs:
+  codehack_kwargs:
+    strategies:
+      # - engrave_identify
+      # - loot_container
+      # - open_container_key
+      # - open_container_kick
+      # - acquire_levitation
+      # - approach_lava_river
+      # - cross_lava_river
+      # - freeze_lava_horn
+      # - freeze_lava_river
+      # - freeze_lava_wand
+      # - levitate_over_lava_river
+      # - cross_lava_river
+      - engrave_elbereth
+      - explore
+      # - explore_east
+      # - explore_north
+      # - explore_south
+      # - explore_west
+      - fight_engulfed
+      - fight_melee
+      - fight_ranged
+      # - run_away
+      # - approach_and_zap_monster
+      - zap_monster
+      - approach_monster
+      # - fight_multiple_monsters
+      - goto_choke_point
+      - wait_for_monster
+      - goto_corridor
+      - goto_corridor_east
+      - goto_corridor_north
+      - goto_corridor_south
+      - goto_corridor_west
+      - goto_room
+      - goto_room_east
+      - goto_room_north
+      - goto_room_south
+      - goto_room_west
+      - descend_stairs
+      - ascend_stairs
+      # - goto_unexplored_corridor
+      # - goto_unexplored_room
+      - goto_corpse
+      - examine_items
+      - open_doors
+      - open_doors_kick
+      - open_doors_key
+      - pickup_amulet
+      - pickup_armor
+      - pickup_coin
+      - pickup_food
+      - pickup_gem
+      - pickup_potion
+      - pickup_ring
+      - pickup_scroll
+      - pickup_spellbook
+      - pickup_tool
+      - pickup_wand
+      - pickup_weapon
+      - pickup_corpse
+      - puton_ring
+      - puton_amulet
+      # - quaff_potion
+      # - quaff_fountain
+      # - quaff_sink
+      # - read_scroll
+      # - pray_altar
+      # - zap_wand
+      - wear_boots
+      - wear_cloak
+      - wear_gloves
+      - wear_helm
+      - wear_shield
+      - wear_shirt
+      - wear_suit
+      # - takeoff_shirt
+      # - takeoff_suit
+      # - takeoff_boots
+      # - takeoff_cloak
+      # - takeoff_gloves
+      # - takeoff_helm
+      # - takeoff_shield
+      # - align_boulder_for_bridge
+      - goto_boulder
+      - push_boulder_east
+      - push_boulder_north
+      - push_boulder_south
+      - push_boulder_west
+      # - goto_boulder_closest_to_river
+      # - push_boulder_into_river
+      # - random_move # maybe will help with shopkeeper
+      - search_corridor_for_hidden_doors
+      # - search_for_traps
+      - search_room_for_hidden_doors
+      - eat_corpse_floor
+      - eat_corpse_inventory
+      - eat_food_inventory
+      # - wield_melee_weapon
+      # - wield_ranged_set
+      - escape_trap
+      - "yes"
+      - "no"
+      - cancel
+      - more
+      - leave_shop
+      - emergency_escape
+      - fix_trouble
+      - pray
+      - heal
+      - rest_until_full_health
+      - drop_cursed_items
+      - drop_unequipped_armor
+      - drop_unequipped_weapons
+      - drop_unidentified_potions
+      - drop_unidentified_scrolls
+      - drop_unidentified_spellbooks
+      - drop_unidentified_wands
+      - identify_items_altar
+      - dip_for_excalibur

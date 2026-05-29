@@ -1,0 +1,7 @@
+# @package _global_
+vllm:
+  pretrain: "google/gemma-3-12b-it"
+  model_name: gemma3_12b
+
+model:
+  agent_model_id: "google/gemma-3-12b-it"

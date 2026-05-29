@@ -1,0 +1,81 @@
+# @package _global_
+defaults:
+  - /envs/codehack
+  - /model_sizes/1B
+
+common:
+  experiment: debug_train_rl_codehack
+
+train:
+  # this makes that we have only one minibatch
+  local_mini_batch_size: 256       # local_rollout_batch_size (32) * steps_per_rollout (16)
+  local_rollout_batch_size: 32
+  local_rollout_forward_batch_size: 1
+  per_device_train_batch_size: 4
+  num_train_epochs: 1
+  num_training_steps: 1000
+  
+  beta: 0.1
+
+  policy:
+    lr: 2e-6                           # Learning rate for policy optimizer
+    lr_scheduler_type: "linear"     # Scheduler type: linear, cosine, etc.
+    warm_up_steps: 100                # Warmup steps for scheduler
+    warmup_ratio: 0.0               # Ratio of warmup steps to total steps (overrides warm_up_steps if > 0)
+
+  # Value optimizer
+  value:
+    lr: 2e-6                           # Learning rate for value optimizer
+    lr_scheduler_type: "linear"     # Scheduler type: linear, cosine, etc.
+    warm_up_steps: 0                # Warmup steps for scheduler
+
+  cliprange_value: 1.0
+  vf_coef: 2.0
+
+vllm:
+  tensor_parallel_size: 1
+
+spot:
+  enabled: False
+  checkpoint_path: "/bucket/checkpoints/RL"
+
+exp_manager:
+  num_rollout_workers: 16                     # Number of workers collecting rollouts
+  save_dir: "results"
+  steps_per_rollout: 16               # Number of steps per rollout
+
+ray:
+  trainer_num_gpus_per_node: [1]  # Number of GPUs per node for trainer
+
+agent:
+  actor:
+    sampling_params:
+      max_tokens: 32
+  type: naive
+  max_history: 4
+
+generation_config:
+  invalid_action_penalty: 0.0
+
+lora:
+  enabled: True
+  rslora: True
+  policy:
+    r: 128                   # LoRA attention dimension for policy
+    alpha: 64              # LoRA alpha for policy
+    dropout: 0.0           # LoRA dropout for policy
+    task_type: "CAUSAL_LM" # Task type for policy model
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "down_proj", "up_proj",]
+  
+  # Value-specific LoRA settings (inherits from above if not specified)
+  value:
+    r: 128                  # LoRA attention dimension for value
+    alpha: 64              # LoRA alpha for value
+    dropout: 0.0           # LoRA dropout for value
+    task_type: "SEQ_CLS"   # Task type for sequence classification
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "down_proj", "up_proj"]
+
+eval:
+  output_dir: "results"  # Directory where evaluation results will be saved
+  num_episodes:        # Minimum number of episodes to run for each environment. You can optionally increase this to get more reliable results
+    codehack: 10

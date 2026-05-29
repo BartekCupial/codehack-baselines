@@ -1,0 +1,47 @@
+# @package _global_
+defaults:
+  - /envs/codehack
+  - /model_sizes/70B
+
+common:
+  experiment: eval_zero_shot_codehack
+
+vllm:
+  tensor_parallel_size: 2           # Tensor parallel size
+  engine_manager_type: "least_busy" # "random" or "least_busy"
+  revision: "main"
+  seed: 42
+  enable_prefix_caching: false
+  max_model_len: 8192
+  gather_whole_model: True
+  sync_backend: "nccl"              # DeepSpeed -> vLLM weight sync backend
+  model_update_group: None
+  chat: True
+  chat_template: null
+
+agent:
+  actor:
+    sampling_params:
+      max_tokens: 32
+      temperature: 1.0
+      top_p: 1.0
+      logprobs: 1
+      include_stop_str_in_output: True
+
+  type: naive                       # Type of agent to use (e.g., 'naive', 'codehack', 'dummy', 'random' etc.)
+  max_history: 16                   # Maximum number of previous turns to keep in the dialogue history
+  max_image_history: 0              # Maximum number of images to keep in the history
+
+exp_manager:
+  output_dir: "trajectories"        # Directory to save trajectories
+
+eval:
+  num_episodes:
+    codehack: 10
+  max_steps_per_episode: null
+  rejection_sampling: true
+  reward_threshold: 0
+
+envs:   
+  train_env_names: codehack         # Environments to collect data on, separated by hyphens
+  eval_env_names: codehack          # Environments to evaluate, separated by hyphens        

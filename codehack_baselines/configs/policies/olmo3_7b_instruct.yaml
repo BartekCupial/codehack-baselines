@@ -1,0 +1,7 @@
+# @package _global_
+vllm:
+  pretrain: "allenai/Olmo-3-7B-Instruct"
+  model_name: olmo3_7b_instruct
+
+model:
+  agent_model_id: "allenai/Olmo-3-7B-Instruct"

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codehack-baselines"
+version = "0.1.0"
+description = "Training and evaluation baselines for CodeHack agents."
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    { name = "Bartek Cupial" },
+]
+dependencies = [
+    "codehack @ git+https://github.com/BartekCupial/codehack.git",
+    "deepspeed",
+    "imageio",
+    "ninja",
+    "numpy",
+    "pandas",
+    "peft",
+    "pillow",
+    "psutil",
+    "hydra-core",
+    "pyarrow",
+    "ray[default]",
+    "rich",
+    "tensorboardX",
+    "transformers",
+    "tqdm",
+    "wandb",
+    "anthropic",
+    "google-generativeai",
+    "openai>=1.0.0",
+    "replicate",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black",
+    "flake8",
+    "isort",
+    "pre-commit",
+    "pytest",
+]
+
+[tool.setuptools]
+py-modules = ["play", "eval", "train_sft", "train_rl"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["codehack_baselines*"]
+exclude = ["tests*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+codehack_baselines = ["configs/**/*.yaml", "envs/wrappers/*.ttf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-s"
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+py_version = 310

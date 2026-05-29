@@ -1,0 +1,6 @@
+# @package _global_
+envs:   
+  codehack_kwargs:
+    panics:
+      - enemy_appeared
+      - lost_hp

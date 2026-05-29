@@ -1,0 +1,50 @@
+# @package _global_
+defaults:
+  - /strategies/codehack
+  - /panics/codehack
+
+envs:   
+  train_env_names: codehack  # Environments to collect data on, separated by hyphens
+  eval_env_names: codehack   # Environments to evaluate, separated by hyphens
+  codehack_kwargs:
+    character: "val-hum-law-fem"
+    max_episode_steps: 5000
+    no_progress_timeout: 150
+    no_strategy_progress_timeout: 150
+    penalty_step: 0.0
+    penalty_time: 0.0
+    reward_shaping_coefficient: 0.1
+    fn_penalty_step: "constant"
+    savedir: null
+    save_ttyrec_every: 0
+    state_counter: null
+    autopickup: False
+    pet: True
+    allow_all_yn_questions: True
+    allow_all_modes: True
+    skip_more: True
+    max_strategy_steps: 100000
+    save_on_exception: True
+    monitor: False
+    strategies_loc: codehack.bot.strategies
+    panics_loc: codehack.bot.panics
+    panics: ???
+    primitives: ???
+    use_map_description: False
+    use_char_xml_tags: True
+    num_recent_observations: 2
+  instruction_prompt_kwargs:
+    use_wiki_tips: False
+    use_game_mechanics_tips: False             
+
+agent:
+  max_history: 16
+
+eval:
+  interval: 10          # The interval at which to evaluate the model
+  num_episodes:         # Minimum number of episodes to run for each environment. You can optionally increase this to get more reliable results
+    codehack: 10          # Number of episodes for the CodeHack task
+
+tasks:
+  codehack_tasks:
+    - "NetHackScore-v0" 
