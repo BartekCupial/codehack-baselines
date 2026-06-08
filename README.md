@@ -57,7 +57,7 @@ SFT_TRAIN_DATA=/path/to/parquet_or_hf_dataset bash scripts/run_sft.sh mixed
 ```
 
 If `SFT_TRAIN_DATA` is not set, `run_sft.sh` looks for the matching dataset in
-`/scratch/gpfs/KARTHIKN/bc6374/vllm-ppo/results/zero_shot_gemma4_31b_ncw_score_${variant}_thinking_True_use_char_xml_tags_False_max_ep_5000`.
+`results/zero_shot_gemma4_31b_ncw_score_${variant}_thinking_True_use_char_xml_tags_False_max_ep_5000`.
 
 ### Reinforcement Learning
 
