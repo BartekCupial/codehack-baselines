@@ -20,11 +20,17 @@ EVAL_JOB_INDEX="${EVAL_JOB_INDEX:-${SLURM_ARRAY_TASK_ID:-0}}"
 EVAL_SEED="${EVAL_SEED:-$((100000 + EVAL_JOB_INDEX))}"
 EVAL_WANDB="${EVAL_WANDB:-True}"
 EVAL_WANDB_USER="${EVAL_WANDB_USER:-ideas-ncbr}"
+# wandb-core can finish its teardown yet never exit, leaving the job alive on a
+# GPU long after the results are written. Logging offline avoids that shutdown
+# path entirely; push the runs afterwards with scripts/sync_wandb_runs.sh.
+WANDB_MODE="${WANDB_MODE:-offline}"
+HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 EVAL_EXPERIMENT="${EVAL_EXPERIMENT:-zero_shot_${EVAL_POLICY}_codehack_score_${CODEHACK_VARIANT}_thinking_${EVAL_THINKING}_use_char_xml_tags_${EVAL_USE_CHAR_XML_TAGS}_max_ep_${EVAL_MAX_EPISODE_STEPS}_job_${EVAL_JOB_INDEX}}"
 
 module load cudatoolkit/12.9
 module load proxy/default
 export VLLM_USE_FLASHINFER_SAMPLER=0
+export WANDB_MODE HF_HUB_OFFLINE
 
 python3 -u eval.py \
     +experiment=debug_eval_zero_shot_codehack_vllm \
