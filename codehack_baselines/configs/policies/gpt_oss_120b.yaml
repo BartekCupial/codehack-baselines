@@ -2,6 +2,10 @@
 vllm:
   pretrain: "openai/gpt-oss-120b"
   model_name: gpt_oss_120b
+  # MXFP4 weights leave most of the GPU free, so the default 0.95 hands ~39 GiB
+  # per GPU to the KV cache and leaves nothing for CUDA graph capture, which OOMs
+  # at engine init. 0.80 still allows far more KV cache than 8 workers can use.
+  gpu_memory_utilization: 0.80
 
 model:
   agent_model_id: "openai/gpt-oss-120b"
