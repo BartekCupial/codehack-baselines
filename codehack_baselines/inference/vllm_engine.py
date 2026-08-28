@@ -13,6 +13,18 @@ log = logging.getLogger(__name__)
 
 @ray.remote
 class VLLMEngineActor:
+    @staticmethod
+    def _empty_response(prompt_msgs: List[Dict[str, str]]) -> dict:
+        """Return a rollout-safe no-op response after a generation failure."""
+        return {
+            "action": "",
+            "logprobs": None,
+            "action_token_ids": [],
+            "prompt_token_ids": [],
+            "input_prompt": prompt_msgs,
+            "total_num_output_tokens": 0,
+        }
+
     async def __init__(self, config):
         logging.basicConfig(
             format="%(asctime)s %(levelname)-8s %(message)s",
@@ -133,25 +145,11 @@ class VLLMEngineActor:
             elif not final_output.outputs:
                 log.warning("vLLM request ended with no outputs: %r", final_output)
 
-            return {
-                "action": "",
-                "logprobs": None,
-                "action_token_ids": None,
-                "prompt_token_ids": None,
-                "input_prompt": None,
-                "total_num_output_tokens": 0,
-            }
+            return self._empty_response(prompt_msgs)
 
         except Exception as e:
             log.exception(f"Error processing request: {e}")
-            return {
-                "action": "",
-                "logprobs": None,
-                "action_token_ids": None,
-                "prompt_token_ids": None,
-                "input_prompt": None,
-                "total_num_output_tokens": 0,
-            }
+            return self._empty_response(prompt_msgs)
 
     async def chat(self, messages: List[Dict[str, str]], sampling_params: SamplingParams) -> dict:
         return await self._process_request(messages, sampling_params)
