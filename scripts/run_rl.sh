@@ -2,6 +2,10 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# sbatch copies this file into /var/spool, so BASH_SOURCE is no longer scripts/.
+if [[ ! -f "$SCRIPT_DIR/codehack_variant.sh" ]]; then
+    SCRIPT_DIR="$(cd -- "${CODEHACK_REPO_DIR:-${SLURM_SUBMIT_DIR:?}}/scripts" && pwd)"
+fi
 SCRIPT_NAME="$(basename "$0")"
 source "$SCRIPT_DIR/codehack_variant.sh"
 parse_codehack_variant "$@"
